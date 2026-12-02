@@ -40,10 +40,12 @@ That is the intended failure: a patched market that still works beats a half-pat
 
 ## How translation works
 
-- **Cache first.** Translations live in `<DSH_HOME>/dsh-market/desc-i18n.ru.json`, keyed by a hash of the source text. One description costs one request for the life of the installation.
-- **DSH's own translator** (`ctx.translator`, anonymous Google/Bing routes — no API key, no model tokens) translates what the cache does not hold; a direct request to Google's public translate endpoint is the fallback when that service is unavailable.
+- **What is translated.** Plugin descriptions in the catalog, descriptions of installed plugins, and the catalog's category names (`UI Enhancements` → `Улучшения интерфейса`), which the market renders from the same `{ en, zh }` shape.
+- **Cache first.** Translations live in `<DSH_HOME>/dsh-market/desc-i18n.ru.json`, keyed by a hash of the source text. One text costs one request for the life of the installation.
+- **DSH's own translator** (`ctx.translator`, anonymous Google/Bing routes — no API key, no model tokens) translates what the cache does not hold; a direct request to Google's public translate endpoint is the fallback when that service is unavailable. A `429` starts a five-minute cooldown instead of hammering.
 - **Lazily, per page.** The first visit to a catalog page translates up to 256 descriptions inside a 4.5 s budget and serves whatever finished; the rest lands in the cache for the next request. A page after the first visit is a pure cache hit.
-- **Product name kept out of it.** `DeepSeek Harness` and a bare `harness` become `DSH` before translating, otherwise the engine returns "safety harness".
+- **Prewarm on a cold cache.** When the cache holds fewer than 2 000 texts, the plugin fetches the public catalog eight seconds after boot and translates it in the background — so the first market page of a fresh install is already Russian. Disable with `warm: false` under the plugin's `config:`.
+- **Product name kept out of it.** `DeepSeek Harness` and a bare `harness` become `DSH` before translating, otherwise the engine returns "safety harness"; known bad renderings are repaired on read, so the fix also applies to translations cached earlier.
 
 To skip the lazy first visit, pre-translate the whole catalog once:
 
