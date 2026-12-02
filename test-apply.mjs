@@ -43,6 +43,8 @@ function makeContext(withHmr) {
 }
 
 const marketFile = () => readFileSync(join(market, 'lib', 'routes.js'), 'utf8');
+/** The reload cooldown lives on globalThis across plugin instances. */
+const resetCooldown = () => { globalThis[Symbol.for('dsh-market-ru.last-reload')] = 0; };
 const count = (text, needle) => text.split(needle).length - 1;
 const DESC_MARKERS = [
     "from './desc-i18n.js'",
@@ -92,6 +94,7 @@ function v02Patched(source) {
 
 console.log('1) first apply patches the market, categories included, and asks for an in-place reload');
 cpSync(pristineRoutes, join(market, 'lib', 'routes.js'));
+resetCooldown();
 const first = makeContext(true);
 apply(first.ctx);
 const text1 = marketFile();
@@ -110,6 +113,7 @@ console.log('3) upgrading from 0.2.0 rewrites the old patch instead of refusing'
 cpSync(pristineRoutes, join(market, 'lib', 'routes.js'));
 writeFileSync(join(market, 'lib', 'routes.js'), v02Patched(readFileSync(join(market, 'lib', 'routes.js'), 'utf8')));
 console.log('fixture looks like 0.2.0:', !marketFile().includes('enrichCatalogCategories'));
+resetCooldown();
 const third = makeContext(true);
 apply(third.ctx);
 const text3 = marketFile();
