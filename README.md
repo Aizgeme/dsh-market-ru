@@ -7,9 +7,9 @@ The market draws a plugin's text as `description[lang] || description.en`, where
 ## Requirements
 
 - **dsh-market** installed in the same profile (any 1.8x release; the wiring is verified against 1.85.1).
-- A host restart after the first install, and after any **dsh-market** update (an update replaces the file this plugin wires, and it re-applies the wiring on the next boot automatically).
+- No restart, normally: after the wiring is written the plugin asks the host to swap the market's modules **in place** through DSH's HMR service, so a browser refresh is enough — for the first install and for every dsh-market update after it.
 
-> After a dsh-market update the plugin mounts late in that first boot — the market may already be loaded unpatched — so the descriptions can stay English until the next restart. Neither file is left half-written; it is a one-boot lag, not a broken state.
+> A host without that service (DSH older than 0.2.1, or a deployment that cannot evict modules) needs one restart after the first install and after each market update. The log says which case it took: `market reloaded in place — refresh the page` or `restart DSH once`.
 
 ## Install
 
@@ -19,7 +19,7 @@ dsh plugin --profile web add github:Aizgeme/dsh-market-ru
 dsh plugin --profile web add dsh-market-ru
 ```
 
-Restart the host. The market's cards now come back in Russian.
+The market's plugin manager mounts it immediately; refresh the page and the cards come back in Russian.
 
 ## What it writes, and why
 
@@ -30,7 +30,7 @@ The plugin is a small, transparent overlay — it edits two files inside the ins
 | `lib/desc-i18n.js` | added: the translation module (cache, batching, translator call) |
 | `lib/routes.js` | four insertions: an import, and one enrichment call in `GET /dsh-market/registry` (paged and unpaged) and one in `GET /dsh-market/installed` |
 
-On every boot it checks whether those insertions are still there and puts them back if a market update removed them. When the anchors have moved (a release that rewrote those lines), it writes **nothing** and says so in the log:
+On every boot it checks whether those insertions are still there and puts them back if a market update removed them, then reloads the market in place. When the anchors have moved (a release that rewrote those lines), it writes **nothing** and says so in the log:
 
 ```
 [dsh-market-ru] dsh-market 1.86.0 has an unknown shape — no anchor for: paged catalog. Nothing was written.
@@ -80,5 +80,5 @@ MIT.
 
 - Кэш переводов: `<DSH_HOME>/dsh-market/desc-i18n.ru.json`; переводятся только новые тексты.
 - Перевод идёт через штатный `translator` DSH (анонимные маршруты Google/Bing), без ключей и без расхода токенов модели.
-- После установки и после каждого обновления `dshmarket` нужен перезапуск хоста — сам плагин восстанавливает правку при старте.
+- Перезапуск не нужен: после установки и после каждого обновления `dshmarket` плагин восстанавливает правку и просит хост заменить модули маркета на месте (`ctx.hmr.reconcileProfile()`), поэтому достаточно обновить страницу. Хосту без этой службы (DSH старше 0.2.1) нужен один перезапуск — плагин пишет об этом в лог.
 - Если новая версия маркета переписала нужные строки, плагин ничего не меняет и пишет предупреждение в лог.
