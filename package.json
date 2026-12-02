@@ -1,7 +1,10 @@
 {
   "name": "dsh-market-ru",
-  "version": "0.2.0",
-  "description": "Russian descriptions for every plugin card in dsh-market: the published catalog is translated once through DSH's translator, cached on disk, and reloaded in place so a page refresh is enough.",
+  "version": "0.3.0",
+  "description": "Russian descriptions and category names for dsh-market: translated once through DSH's translator, cached on disk, reloaded in place so a page refresh is enough.",
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/desc-i18n.js && node test-i18n.mjs ."
+  },
   "type": "module",
   "author": "Aizgeme",
   "repository": {
