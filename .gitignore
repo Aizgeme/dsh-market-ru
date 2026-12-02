@@ -1,0 +1,4 @@
+﻿node_modules/
+registry-snapshot.json
+*.tgz
+
