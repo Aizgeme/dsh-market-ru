@@ -1,7 +1,7 @@
 {
   "name": "dsh-market-ru",
-  "version": "0.1.0",
-  "description": "Russian descriptions for every plugin card in dsh-market: the published catalog is translated once through DSH's translator, cached on disk, and served in Russian.",
+  "version": "0.2.0",
+  "description": "Russian descriptions for every plugin card in dsh-market: the published catalog is translated once through DSH's translator, cached on disk, and reloaded in place so a page refresh is enough.",
   "type": "module",
   "author": "Aizgeme",
   "repository": {
