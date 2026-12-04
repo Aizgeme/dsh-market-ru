@@ -70,6 +70,20 @@ dsh plugin --profile web remove dsh-market-ru
 
 Then reinstall dsh-market (or restore its `lib/routes.js` from the release tarball) so the wiring goes away, and restart the host. The cache file may be kept or deleted.
 
+## Status
+
+`GET /dsh-market-ru/status` answers with what the overlay is doing right now — the plugin version, the market version it patched, how many texts are cached, and when the last in-place reload ran. It reads no files and exposes no paths:
+
+```json
+{ "plugin": "2.0.0", "target": "ru", "market": "1.85.1", "cache": { "translations": 17772, "target": "ru", "cooledDown": false }, "lastReload": 1764689300000 }
+```
+
+The plugin also keeps its own decision log at `<profile>/.dsh-market-ru/log.ndjson`.
+
+## Versioning
+
+2.x is the release line that went into the public catalog: categories, prewarm, the upgrade path and the status endpoint. The Russian *interface* of the market (buttons, tabs) and a settings page are the next step, not part of 2.0.0 — the descriptions and category names are translated; the market's own labels are still English.
+
 ## License
 
 MIT.
