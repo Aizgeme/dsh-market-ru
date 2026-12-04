@@ -1,6 +1,6 @@
 {
   "name": "dsh-market-ru",
-  "version": "0.3.4",
+  "version": "2.0.0",
   "description": "Russian descriptions and category names for dsh-market: translated once through DSH's translator, cached on disk, reloaded in place so a page refresh is enough.",
   "scripts": {
     "check": "node --check lib/index.js && node --check lib/desc-i18n.js && node test-i18n.mjs ."
@@ -24,6 +24,7 @@
     "lib",
     "scripts",
     "cordis.patch.yml",
+    "CHANGELOG.md",
     "README.md",
     "LICENSE"
   ],
