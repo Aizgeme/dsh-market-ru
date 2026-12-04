@@ -21,16 +21,21 @@ const logger = { info: log('info'), warn: log('warn'), error: log('error') };
 
 function makeContext(withHmr) {
     const listeners = new Map();
+    const routes = new Map();
     let reloads = 0;
     return {
         ctx: {
             logger,
-            get: (name) => (withHmr && name === 'hmr'
-                ? {
-                    runExclusive: (operation) => { reloads += 1; return operation(); },
-                    reconcileProfile: async () => ({ warnings: [], pending: [] }),
-                }
-                : undefined),
+            get: (name) => {
+                if (name === 'webServer')
+                    return { register: (route) => { routes.set(route.path, route.handler); return () => { routes.delete(route.path); }; } };
+                if (withHmr && name === 'hmr')
+                    return {
+                        runExclusive: (operation) => { reloads += 1; return operation(); },
+                        reconcileProfile: async () => ({ warnings: [], pending: [] }),
+                    };
+                return undefined;
+            },
             on: (event, listener) => {
                 listeners.set(event, listener);
                 return () => { listeners.delete(event); };
@@ -39,6 +44,7 @@ function makeContext(withHmr) {
         },
         listeners,
         reloads: () => reloads,
+        routes,
     };
 }
 
@@ -120,6 +126,21 @@ const text3 = marketFile();
 console.log('category markers after upgrade:', CATEGORY_MARKERS.map((m) => text3.includes(m)).join(','));
 console.log('no duplicated enrichment call:', count(text3, 'enrichCatalogEntries(host, pagePlugins') === 1);
 console.log('upgrade reloads once:', (third.listeners.get('app-boot/config-reload')(), third.reloads()));
+
+console.log('3b) the status endpoint answers without the cache module');
+const status = third.routes.get('/dsh-market-ru/status');
+if (typeof status !== 'function') {
+    console.log('FAIL status route not registered');
+} else {
+    let statusCode = 0;
+    let body = '';
+    await status({ method: 'GET' }, {
+        writeHead: (code) => { statusCode = code; },
+        end: (text) => { body = text ?? ''; },
+    });
+    const payload = JSON.parse(body || '{}');
+    console.log('status:', statusCode, '| plugin:', payload.plugin, '| target:', payload.target, '| market:', payload.market);
+}
 
 console.log('4) host without hmr says so');
 const fresh = join(root, 'profiles', 'no-hmr', 'node_modules', 'dshmarket');
